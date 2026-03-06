@@ -66,11 +66,7 @@
       .chrome{
         position:absolute;
         inset:0;
-        padding:20px;
-        display:flex;
-        flex-direction:column;
-        justify-content:center;
-        align-items:center;
+        padding:0;
       }
 
       .top{
@@ -89,8 +85,11 @@
         padding:28px 24px;
         border-radius:16px;
         background:transparent;
-        position:relative;
-        overflow:hidden;
+        position:absolute;
+        bottom:20px;
+        left:50%;
+        transform:translateX(-50%);
+        overflow:visible;
         max-width:600px;
         width:90%;
       }
@@ -148,25 +147,28 @@
         background:rgba(255,255,255,.95);
         border:1px solid rgba(255,255,255,.3);
         cursor:pointer;
-        transition: background .2s ease, border-color .2s ease, transform .08s ease, box-shadow .2s ease;
+        transition: background .2s ease, border-color .2s ease, transform .25s ease, box-shadow .2s ease;
         display:flex;
         align-items:center;
         gap:14px;
         position:relative;
         box-shadow:0 2px 8px rgba(0,0,0,.1);
       }
-      button.opt:active{ transform: scale(.98); }
-      button.opt:hover{
+      button.opt:active{ transform: scale(.98) translateX(0); }
+      button.opt:hover:not(:active){
         background:rgba(255,255,255,1);
         box-shadow:0 4px 12px rgba(0,0,0,.15);
+        transform: translateX(4px);
       }
       button.opt.selected{
         background:rgba(255,255,255,1);
-        border-color:rgba(196,30,58,.3);
         box-shadow:0 4px 12px rgba(0,0,0,.2);
       }
+      button.opt.selected:hover{
+        transform: translateX(4px);
+      }
       button.opt:focus-visible{
-        outline:2px solid #c41e3a;
+        outline:2px solid #999;
         outline-offset:2px;
       }
 
@@ -217,11 +219,16 @@
         transform: translateY(10px);
         transition: opacity .25s ease, transform .25s ease;
         pointer-events:none;
+        position:absolute;
+        top:0;
+        left:0;
+        right:0;
       }
       .screen.active{
         opacity:1;
         transform: translateY(0);
         pointer-events:auto;
+        position:relative;
       }
 
       .thanks{
@@ -236,6 +243,7 @@
         background:rgba(255,255,255,.95);
         border-radius:8px;
         box-shadow:0 2px 8px rgba(0,0,0,.1);
+        position:relative;
       }
       .badge{
         width:54px;
