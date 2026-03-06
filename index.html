@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Quick Survey</title>
+    <style>
+      :root{
+        --bg1:#0b1220;
+        --bg2:#1a0b2e;
+        --card:rgba(255,255,255,.08);
+        --card2:rgba(255,255,255,.06);
+        --stroke:rgba(255,255,255,.14);
+        --text:rgba(255,255,255,.92);
+        --muted:rgba(255,255,255,.72);
+        --faint:rgba(255,255,255,.55);
+        --accent:#ffd27a;
+        --accent2:#ff6bd6;
+        --good:#5af2a6;
+        --shadow: 0 18px 50px rgba(0,0,0,.45);
+        --radius:18px;
+        --tap:56px;
+        --w: 320px;
+        --h: 480px;
+        --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      }
+
+      *{ box-sizing:border-box; }
+      html,body{ 
+        height:100%;
+        margin:0;
+        padding:0;
+        overflow:auto;
+      }
+      body{
+        font-family:var(--font);
+        color:var(--text);
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        min-height:100vh;
+        padding:20px;
+      }
+
+      .frame{
+        width:1080px;
+        aspect-ratio:9/16;
+        max-width:95vw;
+        max-height:95vh;
+        position:relative;
+        overflow:hidden;
+        background-size: contain;
+        background-position: center;
+        background-repeat: no-repeat;
+        border-radius:12px;
+        box-shadow:0 8px 32px rgba(0,0,0,.3);
+      }
+      .frame.bg-1{
+        background-image: url('https://jb-optimus.s3.ap-south-1.amazonaws.com/dooh/html-campaigns/royal-enfield-1.png');
+      }
+      .frame.bg-2{
+        background-image: url('https://jb-optimus.s3.ap-south-1.amazonaws.com/dooh/html-campaigns/royal-enfield-2.png');
+      }
+
+      .chrome{
+        position:absolute;
+        inset:0;
+        padding:20px;
+        display:flex;
+        flex-direction:column;
+        justify-content:center;
+        align-items:center;
+      }
+
+      .top{
+        display:none;
+      }
+
+      .bar{
+        display:none;
+      }
+
+      .card{
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        gap:20px;
+        padding:28px 24px;
+        border-radius:16px;
+        background:transparent;
+        position:relative;
+        overflow:hidden;
+        max-width:600px;
+        width:90%;
+      }
+
+      .progressBadge{
+        font-size:11px;
+        font-weight:600;
+        color:#fff;
+        text-transform:uppercase;
+        letter-spacing:.08em;
+        background:transparent;
+        padding:6px 14px;
+        border-radius:6px;
+        align-self:center;
+      }
+
+      .q{
+        display:flex;
+        flex-direction:column;
+        gap:20px;
+        width:100%;
+      }
+
+      .question{
+        font-size:17px;
+        font-weight:700;
+        letter-spacing:.01em;
+        margin:0;
+        color:#1a1a1a;
+        line-height:1.5;
+        text-align:center;
+        background:rgba(255,255,255,.95);
+        padding:16px 20px;
+        border-radius:8px;
+        box-shadow:0 2px 8px rgba(0,0,0,.1);
+      }
+
+      .options{
+        display:flex;
+        flex-direction:column;
+        gap:12px;
+        min-height:0;
+        width:100%;
+      }
+
+      button.opt{
+        appearance:none;
+        border:none;
+        color:#1a1a1a;
+        text-align:left;
+        width:100%;
+        border-radius:8px;
+        min-height:50px;
+        padding:14px 16px;
+        background:rgba(255,255,255,.95);
+        border:1px solid rgba(255,255,255,.3);
+        cursor:pointer;
+        transition: background .2s ease, border-color .2s ease, transform .08s ease, box-shadow .2s ease;
+        display:flex;
+        align-items:center;
+        gap:14px;
+        position:relative;
+        box-shadow:0 2px 8px rgba(0,0,0,.1);
+      }
+      button.opt:active{ transform: scale(.98); }
+      button.opt:hover{
+        background:rgba(255,255,255,1);
+        box-shadow:0 4px 12px rgba(0,0,0,.15);
+      }
+      button.opt.selected{
+        background:rgba(255,255,255,1);
+        border-color:rgba(196,30,58,.3);
+        box-shadow:0 4px 12px rgba(0,0,0,.2);
+      }
+      button.opt:focus-visible{
+        outline:2px solid #c41e3a;
+        outline-offset:2px;
+      }
+
+      .opt .radio{
+        width:20px;
+        height:20px;
+        border-radius:50%;
+        border:2px solid #666;
+        flex-shrink:0;
+        position:relative;
+      }
+      button.opt.selected .radio{
+        border-color:#c41e3a;
+      }
+      button.opt.selected .radio::after{
+        content:'';
+        position:absolute;
+        inset:4px;
+        border-radius:50%;
+        background:#c41e3a;
+      }
+
+      .opt .label{
+        font-weight:500;
+        font-size:15px;
+        color:#333;
+        flex:1;
+      }
+
+      .opt .chev{
+        display:none;
+      }
+
+      .hint{
+        display:none;
+      }
+
+      .nav{
+        display:none;
+      }
+
+      .screen{
+        width:100%;
+        display:flex;
+        flex-direction:column;
+        gap:0;
+        opacity:0;
+        transform: translateY(10px);
+        transition: opacity .25s ease, transform .25s ease;
+        pointer-events:none;
+      }
+      .screen.active{
+        opacity:1;
+        transform: translateY(0);
+        pointer-events:auto;
+      }
+
+      .thanks{
+        display:flex;
+        flex-direction:column;
+        justify-content:center;
+        align-items:center;
+        text-align:center;
+        width:100%;
+        gap:16px;
+        padding:28px 24px;
+        background:rgba(255,255,255,.95);
+        border-radius:8px;
+        box-shadow:0 2px 8px rgba(0,0,0,.1);
+      }
+      .badge{
+        width:54px;
+        height:54px;
+        border-radius:50%;
+        display:grid;
+        place-items:center;
+        background:#4caf50;
+        border:2px solid #388e3c;
+        color:#fff;
+        box-shadow: 0 4px 12px rgba(0,0,0,.2);
+        font-size:24px;
+        font-weight:bold;
+      }
+      .thanks h2{
+        margin:0;
+        font-size:18px;
+        font-weight:700;
+        color:#1a1a1a;
+      }
+      .thanks p{
+        margin:0;
+        color:#666;
+        font-size:14px;
+        line-height:1.4;
+      }
+
+      .footerNote{
+        font-size:11px;
+        color:#666;
+        text-align:center;
+        user-select:none;
+        line-height:1.5;
+        max-width:100%;
+        overflow-wrap:break-word;
+      }
+
+      @media (prefers-reduced-motion: reduce){
+        .screen, .bar > i, button.opt{ transition:none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="frame" role="application" aria-label="Survey">
+      <div class="chrome">
+        <section class="card" aria-live="polite">
+          <div class="screen active" id="screen-question">
+            <div class="progressBadge" id="progressText">QUESTION 1 OF 3</div>
+            <div class="q">
+              <h1 class="question" id="questionText">Loading…</h1>
+              <div class="options" id="options" role="list"></div>
+            </div>
+          </div>
+
+          <div class="screen" id="screen-thanks" aria-label="Thank you screen">
+            <div class="thanks">
+              <div class="badge" aria-hidden="true">✓</div>
+              <h2>Thank You</h2>
+              <p>Your responses have been recorded.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      /**
+       * Single-file survey wizard - Full screen
+       * - One question per screen
+       * - Option click advances automatically
+       * - Thank-you screen
+       * - Stores answers in localStorage (key: surveyAnswersV1)
+       */
+
+      const SURVEY = {
+        brandName: "Royal Enfield",
+        campaignName: "Himalayan 450 Survey",
+        hintText: "Your response helps us serve you better",
+        questions: [
+          {
+            id: "consider_himalayan_450",
+            text: "How likely are you to consider Himalayan 450 when choosing an adventure motorcycle?",
+            options: ["Very likely", "Neutral, not sure yet", "Somewhat Unlikely"]
+          },
+          {
+            id: "purchase_3_6_months",
+            text: "How likely are you to purchase Himalayan 450 in the next 3–6 months?",
+            options: ["Very likely", "Neutral, not sure yet", "Somewhat Unlikely"]
+          },
+          {
+            id: "brand_association",
+            text: "Which motorcycle brand do you associate most with adventure riding?",
+            options: ["Himalayan / Royal Enfield", "KTM", "BMW Motorrad", "Honda", "Other", "Not sure"]
+          }
+        ]
+      };
+
+      const els = {
+        progressText: document.getElementById("progressText"),
+        questionText: document.getElementById("questionText"),
+        options: document.getElementById("options"),
+        screenQuestion: document.getElementById("screen-question"),
+        screenThanks: document.getElementById("screen-thanks")
+      };
+
+      const storageKey = "surveyAnswersV1";
+
+      // Clear localStorage on page load to start fresh
+      try{
+        localStorage.removeItem(storageKey);
+      }catch{}
+
+      const state = {
+        idx: 0,
+        answers: {}
+      };
+
+      function saveAnswers(){
+        try{
+          localStorage.setItem(storageKey, JSON.stringify(state.answers));
+        }catch{
+          // ignore
+        }
+      }
+
+      function setScreen(which){
+        const qOn = which === "question";
+        els.screenQuestion.classList.toggle("active", qOn);
+        els.screenThanks.classList.toggle("active", !qOn);
+      }
+
+
+      function updateProgress(){
+        const total = SURVEY.questions.length;
+        const current = Math.min(state.idx + 1, total);
+        els.progressText.textContent = state.idx < total ? `QUESTION ${current} OF ${total}` : `COMPLETED`;
+      }
+
+      function updateBackground(){
+        const total = SURVEY.questions.length;
+        const frame = document.querySelector('.frame');
+        if(state.idx >= total){
+          // Thank you page - use bg-2
+          frame.className = 'frame bg-2';
+        } else {
+          const qNum = state.idx + 1;
+          // Questions 1 and 3 use bg-1, question 2 uses bg-2
+          if(qNum === 1 || qNum === 3){
+            frame.className = 'frame bg-1';
+          } else {
+            frame.className = 'frame bg-2';
+          }
+        }
+      }
+
+      function renderOptions(q){
+        els.options.innerHTML = "";
+        q.options.forEach((label, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt";
+          btn.setAttribute("role", "listitem");
+          btn.setAttribute("data-value", label);
+          btn.setAttribute("aria-label", label);
+          btn.innerHTML = `<span class="radio"></span><span class="label">${escapeHtml(label)}</span>`;
+          btn.addEventListener("click", () => {
+            // Add selected class temporarily for visual feedback
+            btn.classList.add("selected");
+            setTimeout(() => answer(q.id, label), 150);
+          });
+          btn.addEventListener("keydown", (e) => {
+            // Arrow keys move focus between options
+            if(e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+            e.preventDefault();
+            const buttons = Array.from(els.options.querySelectorAll("button.opt"));
+            const at = buttons.indexOf(btn);
+            const next = e.key === "ArrowDown" ? Math.min(at + 1, buttons.length - 1) : Math.max(at - 1, 0);
+            buttons[next]?.focus();
+          });
+          els.options.appendChild(btn);
+          if(i === 0) {
+            // focus first option after a tick for better screen-reader + animation behavior
+            setTimeout(() => btn.focus(), 0);
+          }
+        });
+      }
+
+      function escapeHtml(str){
+        return String(str)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      function showQuestion(){
+        const total = SURVEY.questions.length;
+        if(state.idx >= total) return showThanks();
+        setScreen("question");
+        updateProgress();
+        updateBackground();
+
+        const q = SURVEY.questions[state.idx];
+        els.questionText.textContent = q.text;
+        renderOptions(q);
+      }
+
+      function answer(qid, value){
+        state.answers[qid] = value;
+        saveAnswers();
+        state.idx += 1;
+        showQuestion();
+      }
+
+      function showThanks(){
+        setScreen("thanks");
+        updateProgress();
+        updateBackground();
+      }
+
+      // Initialize - always start from question 1
+      state.idx = 0;
+      updateBackground();
+      showQuestion();
+    </script>
+  </body>
+</html>
+
